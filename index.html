@@ -1,0 +1,46 @@
+<!DOCTYPE html><html><head><style>body{margin:0;background:#111;display:flex;justify-content:center;align-items:center;height:100vh}canvas{border:1px solid #fff}</style></head><body>
+<canvas id="c" width="400" height="600"></canvas>
+<script>
+// Tiny car game – minified style
+let c=document.getElementById('c'), x=c.getContext('2d'),
+    w=400, h=600, cw=30, ch=50, ow=30, oh=50, cs=5, os=3,
+    cx=185, cy=530, o=[], s=0, g=0, l=0, r=0, f=0,
+    reset=()=>{cx=185;o=[];s=0;g=0;l=0;r=0;};
+
+window.addEventListener('keydown',e=>{
+  if(e.key.startsWith('Arrow'))e.preventDefault();
+  if(e.key=='ArrowLeft')l=1;
+  if(e.key=='ArrowRight')r=1;
+  if(e.key.toLowerCase()=='r'&&g)reset();
+});
+window.addEventListener('keyup',e=>{
+  if(e.key=='ArrowLeft')l=0;
+  if(e.key=='ArrowRight')r=0;
+});
+
+function update(){
+  if(!g){
+    if(l)cx=Math.max(0,cx-cs);
+    if(r)cx=Math.min(w-cw,cx+cs);
+    if(f%30==0)o.push({x:Math.random()*(w-ow),y:0});
+    for(let i=0;i<o.length;i++){
+      o[i].y+=os;
+      if(o[i].y>h){o.splice(i,1);s++;i--;}
+      else if(cx<o[i].x+ow&&cx+cw>o[i].x&&cy<o[i].y+oh&&cy+ch>o[i].y){g=1;break;}
+    }f++;
+  }
+  // draw everything
+  x.fillStyle='#000'; x.fillRect(0,0,w,h);
+  x.fillStyle='#fff'; x.fillRect(cx,cy,cw,ch);
+  x.fillStyle='#f00'; o.forEach(v=>x.fillRect(v.x,v.y,ow,oh));
+  x.fillStyle='#0f0'; x.font='20px monospace'; x.fillText('Score:'+s,10,30);
+  x.fillStyle='#aaa'; x.fillText('←→ R',300,30);
+  if(g){
+    x.fillStyle='rgba(0,0,0,0.5)'; x.fillRect(0,0,w,h);
+    x.fillStyle='#fff'; x.font='30px monospace'; x.fillText('GAME OVER',70,300);
+    x.font='16px monospace'; x.fillText('Press R to restart',90,350);
+  }
+  requestAnimationFrame(update);
+}
+update();
+</script></body></html>
